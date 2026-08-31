@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jackson L. Tremper — Design Engineering Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F2F1ED;
+    --panel:#FFFFFF;
+    --ink:#1C1F26;
+    --ink-soft:#5B6068;
+    --line:#CBCDD0;
+    --line-strong:#9AA0A6;
+    --blue:#1C4A68;
+    --blue-soft:#3E7291;
+    --redline:#9C3B2E;
+    --font-display:'IBM Plex Sans Condensed', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --maxw:960px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-body);
+    font-size:16px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* corner crop marks — subtle nod to a drawing sheet */
+  .crop{
+    position:fixed;
+    width:18px; height:18px;
+    border-color:var(--line-strong);
+    z-index:50;
+    pointer-events:none;
+  }
+  .crop--tl{ top:14px; left:14px; border-top:1px solid var(--line-strong); border-left:1px solid var(--line-strong); }
+  .crop--tr{ top:14px; right:14px; border-top:1px solid var(--line-strong); border-right:1px solid var(--line-strong); }
+  .crop--bl{ bottom:14px; left:14px; border-bottom:1px solid var(--line-strong); border-left:1px solid var(--line-strong); }
+  .crop--br{ bottom:14px; right:14px; border-bottom:1px solid var(--line-strong); border-right:1px solid var(--line-strong); }
+  @media (max-width:600px){ .crop{ display:none; } }
+
+  a{ color:var(--blue); }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky; top:0; z-index:40;
+    background:rgba(242,241,237,0.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:14px 24px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .nav-mark{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+  }
+  .nav-links{ display:flex; gap:22px; flex-wrap:wrap; }
+  .nav-links a{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-decoration:none;
+    border-bottom:1px solid transparent;
+    padding-bottom:2px;
+  }
+  .nav-links a:hover{ color:var(--blue); border-bottom-color:var(--blue); }
+
+  /* ---------- TITLE BLOCK HERO ---------- */
+  header.titleblock{
+    max-width:var(--maxw);
+    margin:40px auto 0;
+    padding:0 24px;
+  }
+  .tb-frame{
+    border:1.5px solid var(--ink);
+    background:var(--panel);
+  }
+  .tb-top{
+    padding:32px 28px 24px;
+    border-bottom:1px solid var(--ink);
+  }
+  .tb-eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--blue);
+    text-transform:uppercase;
+    margin:0 0 10px;
+  }
+  h1.tb-name{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(34px,6vw,54px);
+    letter-spacing:0.01em;
+    margin:0 0 8px;
+    line-height:1.02;
+  }
+  .tb-role{
+    font-family:var(--font-body);
+    font-size:17px;
+    color:var(--ink-soft);
+    margin:0 0 18px;
+    max-width:640px;
+  }
+  .tb-summary{
+    font-size:15px;
+    color:var(--ink);
+    max-width:640px;
+    margin:0;
+  }
+  .tb-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+  }
+  @media (max-width:640px){ .tb-grid{ grid-template-columns:repeat(2,1fr); } }
+  .tb-cell{
+    padding:14px 18px;
+    border-right:1px solid var(--ink);
+    border-top:1px solid var(--ink);
+  }
+  .tb-cell:last-child{ border-right:none; }
+  @media (max-width:640px){ .tb-cell:nth-child(2n){ border-right:none; } }
+  .tb-cell-label{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 4px;
+  }
+  .tb-cell-value{
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--ink);
+    margin:0;
+    word-break:break-word;
+  }
+  .tb-cell-value a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line-strong); }
+  .tb-cell-value a:hover{ color:var(--blue); border-bottom-color:var(--blue); }
+
+  /* ---------- SECTION SCAFFOLDING ---------- */
+  main{ max-width:var(--maxw); margin:0 auto; padding:0 24px; }
+  section{ padding:64px 0 0; }
+  .section-tag{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin:0 0 6px;
+  }
+  h2.section-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:28px;
+    margin:0 0 22px;
+    padding-bottom:14px;
+    border-bottom:1.5px solid var(--ink);
+  }
+  p.lede{
+    font-size:16px;
+    color:var(--ink);
+    max-width:680px;
+  }
+
+  /* ---------- PROJECT CARDS ---------- */
+  .project{
+    border:1px solid var(--line-strong);
+    background:var(--panel);
+    margin-bottom:34px;
+  }
+  .project--featured{ border-color:var(--ink); border-width:1.5px; }
+  .project-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+    padding:18px 24px;
+    border-bottom:1px solid var(--line);
+    background:#FAFAF8;
+  }
+  .project-title{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:20px;
+    margin:0;
+  }
+  .project-meta{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    text-align:right;
+  }
+  .featured-flag{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:#fff;
+    background:var(--blue);
+    padding:3px 8px;
+    margin-bottom:8px;
+  }
+  .project-body{
+    display:grid;
+    grid-template-columns:1.1fr 1fr;
+    gap:0;
+  }
+  @media (max-width:720px){ .project-body{ grid-template-columns:1fr; } }
+  .project-media{
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    border-right:1px solid var(--line);
+  }
+  @media (max-width:720px){ .project-media{ border-right:none; border-bottom:1px solid var(--line); } }
+  .media-slot{
+    border:1.5px dashed var(--line-strong);
+    background:repeating-linear-gradient(45deg, rgba(0,0,0,0.015) 0 10px, transparent 10px 20px);
+    aspect-ratio:4/3;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:14px;
+    color:var(--ink-soft);
+    position:relative;
+  }
+  .media-slot .fig-tag{
+    position:absolute;
+    top:8px; left:8px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.06em;
+    color:var(--line-strong);
+  }
+  .media-slot-icon{ font-size:22px; margin-bottom:6px; opacity:0.5; }
+  .media-slot-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.02em;
+    line-height:1.5;
+  }
+  .media-slot--video .media-slot-icon{ font-size:26px; }
+
+  .project-content{ padding:22px 24px; }
+  .field{ margin-bottom:16px; }
+  .field:last-child{ margin-bottom:0; }
+  .field-label{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--blue);
+    margin:0 0 5px;
+  }
+  .field-value{ margin:0; font-size:14.5px; color:var(--ink); }
+
+  .result-stat{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin:2px 0 0;
+    flex-wrap:wrap;
+  }
+  .result-stat .num{
+    font-family:var(--font-mono);
+    font-weight:600;
+    font-size:26px;
+    color:var(--redline);
+  }
+  .result-stat .cap{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- SKILLS / SPEC SHEET ---------- */
+  .spec-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:14px;
+  }
+  .spec-table th{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    text-align:left;
+    padding:8px 14px;
+    border-bottom:1.5px solid var(--ink);
+  }
+  .spec-table td{
+    padding:10px 14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+  }
+  .spec-table td.cat{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--blue);
+    white-space:nowrap;
+    width:170px;
+  }
+
+  /* ---------- EDUCATION ---------- */
+  .edu-row{
+    display:flex; justify-content:space-between; align-items:baseline;
+    flex-wrap:wrap; gap:6px;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .edu-school{ font-family:var(--font-display); font-weight:600; font-size:18px; }
+  .edu-meta{ font-family:var(--font-mono); font-size:12px; color:var(--ink-soft); }
+  .edu-detail{ font-size:14px; color:var(--ink-soft); margin:2px 0 0; }
+
+  /* ---------- REFERENCES ---------- */
+  .ref-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+  }
+  @media (max-width:720px){ .ref-grid{ grid-template-columns:1fr; } }
+  .ref-card{
+    border:1.5px dashed var(--line-strong);
+    padding:18px;
+    background:#FAFAF8;
+  }
+  .ref-card .redline-tag{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.08em;
+    color:var(--redline);
+    margin:0 0 10px;
+  }
+  .ref-field{ margin-bottom:9px; }
+  .ref-field-label{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    margin:0 0 2px;
+  }
+  .ref-field-line{
+    border-bottom:1px solid var(--line-strong);
+    height:18px;
+  }
+  .ref-field-value{
+    border-bottom:1px solid var(--line-strong);
+    min-height:18px;
+    font-size:13px;
+    color:var(--ink);
+    padding-bottom:2px;
+  }
+  .ref-card .pending-tag{
+    font-family:var(--font-mono);
+    font-size:10px;
+    letter-spacing:0.08em;
+    color:var(--ink-soft);
+    margin:0 0 10px;
+  }
+
+  /* ---------- FOOTER / REVISION TABLE ---------- */
+  footer{
+    max-width:var(--maxw);
+    margin:70px auto 0;
+    padding:0 24px 60px;
+  }
+  .rev-table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:var(--font-mono);
+    font-size:12px;
+    border-top:1.5px solid var(--ink);
+  }
+  .rev-table th{
+    text-align:left;
+    padding:8px 10px;
+    color:var(--ink-soft);
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    font-size:10px;
+    border-bottom:1px solid var(--line);
+  }
+  .rev-table td{
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+  }
+  .footer-contact{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:28px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--ink-soft);
+  }
+  .footer-contact a{ color:var(--ink-soft); text-decoration:none; border-bottom:1px solid var(--line-strong); }
+  .footer-contact a:hover{ color:var(--blue); border-bottom-color:var(--blue); }
+</style>
+</head>
+<body>
+
+<div class="crop crop--tl"></div>
+<div class="crop crop--tr"></div>
+<div class="crop crop--bl"></div>
+<div class="crop crop--br"></div>
+
+<nav>
+  <div class="nav-inner">
+    <span class="nav-mark">J. TREMPER — PORTFOLIO — REV A</span>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#skills">Capabilities</a>
+      <a href="#education">Education</a>
+      <a href="#references">References</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="titleblock">
+  <div class="tb-frame">
+    <div class="tb-top">
+      <p class="tb-eyebrow">Design Engineering Portfolio</p>
+      <h1 class="tb-name">Jackson L. Tremper</h1>
+      <p class="tb-role">Materials Engineering — Mechanical Design Emphasis · Purdue University, Class of 2027</p>
+      <p class="tb-summary">This portfolio covers three projects from my internship at Acorn Engineering: a high-flow cycle tester, a spring compression fixture, and a go/no-go inspection gauge. It also includes my current suspension work with Purdue Formula SAE.</p>
+    </div>
+    <div class="tb-grid">
+      <div class="tb-cell">
+        <p class="tb-cell-label">School</p>
+        <p class="tb-cell-value">Purdue University</p>
+      </div>
+      <div class="tb-cell">
+        <p class="tb-cell-label">Graduation</p>
+        <p class="tb-cell-value">May 2027</p>
+      </div>
+      <div class="tb-cell">
+        <p class="tb-cell-label">Based In</p>
+        <p class="tb-cell-value">Dana Point, CA</p>
+      </div>
+      <div class="tb-cell">
+        <p class="tb-cell-label">Contact</p>
+        <p class="tb-cell-value"><a href="mailto:jtremper@purdue.edu">jtremper@purdue.edu</a></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <p class="section-tag">About</p>
+    <h2 class="section-title">Summary</h2>
+    <p class="lede">
+      I spent this past summer as a Design Engineering Intern at Acorn Engineering's Controls Innovation Center,
+      designing production hardware for a new line of backflow preventers built to compete with Watts and Zurn.
+      My work spanned CAD design, tolerance analysis, fixture engineering, and hands-on fabrication — from a
+      single toleranced gauge to a full multi-station test system. I'm now applying that same materials-and-design
+      thinking to load-critical suspension components as part of Purdue's Formula SAE suspension sub-team.
+    </p>
+  </section>
+
+  <!-- PROJECTS -->
+  <section id="projects">
+    <p class="section-tag">Projects</p>
+    <h2 class="section-title">Selected Work</h2>
+
+    <!-- Project 1: Cycle Tester (Featured) -->
+    <div class="project project--featured">
+      <div class="project-head">
+        <div>
+          <span class="featured-flag">Featured Project</span>
+          <h3 class="project-title">10-Station High-Flow Cycle Tester</h3>
+        </div>
+        <div class="project-meta">Acorn Engineering<br>Summer 2026</div>
+      </div>
+      <div class="project-body">
+        <div class="project-media">
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 1</span>
+            <img src="cycle-tester-cad-model.png" alt="Initial SolidWorks model of the cycle tester" style="width:100%; height:100%; object-fit:contain;">
+          </div>
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 2</span>
+            <img src="cycle-tester-solder-detail.jpg" alt="Soldering copper piping for the cycle tester flow path" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="media-slot media-slot--video" style="border-style:solid; padding:0; background:#000;">
+            <span class="fig-tag" style="color:#fff; z-index:2;">VID. 1</span>
+            <video src="cycle-tester-walkaround.mp4" controls style="width:100%; height:100%; object-fit:contain; background:#000;"></video>
+          </div>
+        </div>
+        <div class="project-content">
+          <div class="field">
+            <p class="field-label">Problem</p>
+            <p class="field-value">Acorn's new backflow product line needed a way to validate valve durability under continuous flow for 6–12 months before release — no existing test system could support the required station count.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Approach</p>
+            <p class="field-value">Designed and built the system from a bare water tank and pump: structural framing, a multi-branch 2" copper flow path with filtration and pressure-regulating legs, and a 2×5 valve matrix. Scope grew mid-build from 2 to 10 stations, requiring a structural redesign to carry the added weight. I had never used shop equipment like saws or soldering irons before this project, so I taught myself to solder copper piping as I built the flow path. Collaborated with a senior engineer on controls, wiring, and PLC placement while owning assembly and troubleshooting myself.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Result</p>
+            <div class="result-stat">
+              <span class="num">10 stations</span>
+              <span class="cap">running continuous validation across mixed valve sizes, 1/2"–3"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 2: Spring Compression Fixture -->
+    <div class="project">
+      <div class="project-head">
+        <h3 class="project-title">Spring Compression Assembly Fixture</h3>
+        <div class="project-meta">Acorn Engineering<br>Summer 2026</div>
+      </div>
+      <div class="project-body">
+        <div class="project-media">
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 1</span>
+            <img src="fixture-cad-model.png" alt="SolidWorks model of the arbor press fixture body" style="width:100%; height:100%; object-fit:contain;">
+          </div>
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 2</span>
+            <img src="fixture-in-vice.jpg" alt="Printed fixture body held in a bench vice, in use" style="width:100%; height:100%; object-fit:cover;">
+          </div>
+          <div class="media-slot media-slot--video" style="border-style:solid; padding:0; background:#000;">
+            <span class="fig-tag" style="color:#fff; z-index:2;">VID. 1</span>
+            <video src="fixture-in-use.mp4" controls style="width:100%; height:100%; object-fit:contain; background:#000;"></video>
+          </div>
+        </div>
+        <div class="project-content">
+          <div class="field">
+            <p class="field-label">Problem</p>
+            <p class="field-value">Compressing a check-valve spring by hand required ~40 lb of force to thread a holding screw through the end cap — unsafe and inconsistent across assemblers of different strength.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Approach</p>
+            <p class="field-value">Designed a horizontal, arbor-press-style fixture and derived the gear ratio needed to reduce hand force while keeping the operator's hands clear of the pinch point. Printed the body on a Formlabs Form 4L resin printer (PreForm software), then machined it on a lathe to bring the mounting holes to final dimension. The internal press hardware is sourced from McMaster-Carr components I selected to make the mechanism work. In use, the fixture body sits clamped in a bench vice.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Result</p>
+            <div class="result-stat">
+              <span class="num">40&nbsp;lb&nbsp;&rarr;&nbsp;6&nbsp;lb</span>
+              <span class="cap">required assembly force, safe for any operator</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Project 3: Go/No-Go Gauge -->
+    <div class="project">
+      <div class="project-head">
+        <h3 class="project-title">Go/No-Go Inspection Gauge</h3>
+        <div class="project-meta">Acorn Engineering<br>Summer 2026</div>
+      </div>
+      <div class="project-body">
+        <div class="project-media">
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 1</span>
+            <img src="gauge-drawing-2in-rp.png" alt="Go/no-go gauge engineering drawing, 2 inch RP" style="width:100%; height:100%; object-fit:contain;">
+          </div>
+          <div class="media-slot" style="border-style:solid; padding:0; background:#fff;">
+            <span class="fig-tag" style="color:var(--ink-soft); z-index:2;">FIG. 2</span>
+            <img src="gauge-drawing-2in-dc.png" alt="Go/no-go gauge engineering drawing, 2 inch DC" style="width:100%; height:100%; object-fit:contain;">
+          </div>
+        </div>
+        <div class="project-content">
+          <div class="field">
+            <p class="field-label">Problem</p>
+            <p class="field-value">Production needed a fast way to check a critical feature on the backflow body without pulling out a CMM every time. I can't show what the feature is or what it does since that's confidential to Acorn, but the gauge itself and its tolerances are mine to talk about.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Approach</p>
+            <p class="field-value">Designed a go/no-go gauge holding three testable dimensions to a tolerance of 0.003" (3 thousandths of an inch), released in both RP and DC variants. Worked out the worst-case tolerance stack-up by hand to set the gauge dimensions, balancing accuracy against what was reasonable to machine. Validated fit against both 3D-printed and CNC-machined 6061-T6 prototypes before release, using RapidDirect for the machined parts.</p>
+          </div>
+          <div class="field">
+            <p class="field-label">Result</p>
+            <div class="result-stat">
+              <span class="num">0.003"</span>
+              <span class="cap">held across three dimensions, released for both the RP and DC gauge variants</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- SKILLS / CAPABILITIES -->
+  <section id="skills">
+    <p class="section-tag">Capabilities</p>
+    <h2 class="section-title">Technical Spec Sheet</h2>
+    <table class="spec-table">
+      <thead>
+        <tr><th>Category</th><th>Skills</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cat">CAD &amp; Design</td>
+          <td>SolidWorks, Siemens NX, GD&amp;T, tolerance stack-up analysis, DFM/DFA, fixture design</td>
+        </tr>
+        <tr>
+          <td class="cat">Materials</td>
+          <td>Sand casting, cold working, powder coating, injection molding, extrusion, metallography, SEM, EDS, XRD, fracture analysis</td>
+        </tr>
+        <tr>
+          <td class="cat">Prototyping</td>
+          <td>Formlabs Form 4L / PreForm (SLA resin), CNC machining coordination</td>
+        </tr>
+        <tr>
+          <td class="cat">Systems</td>
+          <td>Copper piping &amp; soldering, fluid system layout, pressure regulation, basic controls/PLC collaboration</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- EDUCATION -->
+  <section id="education">
+    <p class="section-tag">Education</p>
+    <h2 class="section-title">Education</h2>
+    <div class="edu-row">
+      <div>
+        <p class="edu-school">Purdue University</p>
+        <p class="edu-detail">B.S. Materials Engineering — Mechanical Engineering Design Emphasis</p>
+        <p class="edu-detail">Relevant coursework: Mechanical Design &amp; CAD, Mechanical Statics, Atomistic Materials Science, Fluid Dynamics, Heat &amp; Mass Transfer, Thermodynamics, Electromagnetics, Materials Chemistry, Systems Engineering, Senior Capstone Design</p>
+      </div>
+      <div class="edu-meta">West Lafayette, IN<br>Expected May 2027</div>
+    </div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section id="references">
+    <p class="section-tag">References</p>
+    <h2 class="section-title">References</h2>
+    <div class="ref-grid">
+      <div class="ref-card">
+        <div class="ref-field"><p class="ref-field-label">Name</p><div class="ref-field-value">Ed Fabrizio</div></div>
+        <div class="ref-field"><p class="ref-field-label">Title / Company</p><div class="ref-field-value">VP, Acorn Engineering</div></div>
+        <div class="ref-field"><p class="ref-field-label">Relationship</p><div class="ref-field-value">Oversaw my internship's progress across our division and other locations</div></div>
+        <div class="ref-field"><p class="ref-field-label">Email / Phone</p><div class="ref-field-value">ed.fabrizio@chronomite.com</div></div>
+      </div>
+      <div class="ref-card">
+        <p class="pending-tag">&#9998; Contact info pending</p>
+        <div class="ref-field"><p class="ref-field-label">Name</p><div class="ref-field-value">Eddie Knoles</div></div>
+        <div class="ref-field"><p class="ref-field-label">Title / Company</p><div class="ref-field-value">Manager, Acorn Engineering</div></div>
+        <div class="ref-field"><p class="ref-field-label">Relationship</p><div class="ref-field-value">Direct manager, oversaw my day-to-day work</div></div>
+        <div class="ref-field"><p class="ref-field-label">Email / Phone</p><div class="ref-field-line"></div></div>
+      </div>
+      <div class="ref-card">
+        <p class="pending-tag">&#9998; Contact info pending</p>
+        <div class="ref-field"><p class="ref-field-label">Name</p><div class="ref-field-value">Travis Miller</div></div>
+        <div class="ref-field"><p class="ref-field-label">Title / Company</p><div class="ref-field-value">Senior Engineer, Acorn Engineering</div></div>
+        <div class="ref-field"><p class="ref-field-label">Relationship</p><div class="ref-field-value">Mentor, senior engineer I worked closely with</div></div>
+        <div class="ref-field"><p class="ref-field-label">Email / Phone</p><div class="ref-field-line"></div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="contact">
+  <table class="rev-table">
+    <thead>
+      <tr><th>Rev</th><th>Description</th><th>Date</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>A</td><td>Initial release — Acorn Engineering projects added</td><td>Aug 2026</td></tr>
+    </tbody>
+  </table>
+  <div class="footer-contact">
+    <span>Jackson L. Tremper — Dana Point, CA</span>
+    <span>
+      <a href="mailto:jtremper@purdue.edu">jtremper@purdue.edu</a> &nbsp;·&nbsp;
+      (949) 558-1290 &nbsp;·&nbsp;
+      <a href="#">linkedin.com/in/yourname</a>
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>
